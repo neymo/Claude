@@ -1,0 +1,37 @@
+version: "3.9"
+services:
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+
+  tv_webhook:
+    build: .
+    command: python -m services.tv_webhook
+    ports: ["5000:5000"]
+    depends_on: [redis]
+
+  ai_worker:
+    build: .
+    command: python -m services.ai_signal_worker
+    depends_on: [redis]
+
+  compressor:
+    build: .
+    command: python -m services.compressor_worker
+    depends_on: [redis]
+
+  claude:
+    build: .
+    command: python -m services.claude_worker
+    depends_on: [redis]
+
+  execution:
+    build: .
+    command: python -m services.execution_worker
+    depends_on: [redis]
+
+  telegram:
+    build: .
+    command: python -m services.telegram_bot
+    env_file: [.env]
+    depends_on: [redis]

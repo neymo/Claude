@@ -1,0 +1,49 @@
+services:
+  app:
+    image: registry.example.com/crypto-execution-system:${IMAGE_TAG:-latest}
+    container_name: crypto-app
+    restart: unless-stopped
+    env_file:
+      - ../config/.env.example
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "8080:8080"
+
+  postgres:
+    image: postgres:17
+    container_name: crypto-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: crypto_exec
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: crypto-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: crypto-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+volumes:
+  postgres_data:
+  redis_data:
+  ollama_data:
